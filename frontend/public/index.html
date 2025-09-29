@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lettore TTS</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/argon-design-system/1.2.2/css/argon-design-system.min.css"
+      integrity="sha512-YZpDPW0q4h6BcX5usVjq5A1p7N8JWc5aBC9clFBFMBhOkFAKUnbzMYEq7AXu40AiZG2bgXgw2z1Upsd7Aadv8g=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="sidebar__brand">
+          <span class="sidebar__logo">🎧</span>
+          <span class="sidebar__title">Lettore</span>
+        </div>
+        <nav class="sidebar__nav">
+          <span class="sidebar__section">Navigazione</span>
+          <a class="sidebar__link active" href="#form">
+            <span class="sidebar__icon"><i class="ni ni-volume-98"></i></span>
+            <span>Text to Speech</span>
+          </a>
+          <a class="sidebar__link" href="#result">
+            <span class="sidebar__icon"><i class="ni ni-headphones"></i></span>
+            <span>Audio generato</span>
+          </a>
+          <a class="sidebar__link" href="/history.html">
+            <span class="sidebar__icon"><i class="ni ni-collection"></i></span>
+            <span>Lavori generati</span>
+          </a>
+        </nav>
+      </aside>
+
+      <main class="main-panel">
+        <header class="panel-header">
+          <h1>Lettore TTS</h1>
+          <p class="panel-subtitle">
+            Carica un testo o un documento e genera audio con il provider desiderato.
+          </p>
+        </header>
+
+        <section class="panel-content">
+          <article class="content-block" id="form">
+            <header class="content-block__header">
+              <h2 class="content-block__title">User API Keys</h2>
+              <p class="content-block__subtitle">
+                Un'API key consente di connetterti ai provider e generare audio con livelli di accesso diversi.
+              </p>
+            </header>
+
+            <div id="provider-banner" class="alert alert-info d-none" role="alert"></div>
+
+            <div id="provider-details" class="provider-details d-none">
+              <div class="provider-details__col">
+                <span class="provider-details__label" id="provider-label"></span>
+                <p class="provider-details__description" id="provider-description"></p>
+              </div>
+              <a id="provider-docs" class="provider-details__link" href="#" target="_blank" rel="noopener">Documentazione</a>
+            </div>
+
+            <form id="upload-form" class="form-grid" novalidate>
+              <div class="form-row">
+                <label class="form-label" for="file-input">File</label>
+                <div class="file-input">
+                  <input type="file" class="custom-file-input" id="file-input" accept=".txt,.docx,.md,.markdown" />
+                  <label class="custom-file-label" for="file-input">Scegli file…</label>
+                </div>
+                <p class="form-hint">Oppure incolla del testo manualmente nel campo seguente.</p>
+              </div>
+
+              <div class="form-row">
+                <label class="form-label" for="text-input">Testo</label>
+                <textarea class="form-control" id="text-input" rows="4" placeholder="Incolla qui il testo se non stai caricando un file"></textarea>
+              </div>
+
+              <div id="analysis-card" class="info-card d-none">
+                <div>
+                  <h5 class="info-card__title">Segmenti previsti</h5>
+                  <p class="info-card__description" id="analysis-details"></p>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <label class="form-label" for="provider-select">Provider</label>
+                <select class="form-control" id="provider-select" required>
+                  <option value="" disabled selected>Seleziona un provider</option>
+                  <option value="openai">OpenAI</option>
+                  <option value="elevenlabs">ElevenLabs</option>
+                  <option value="edge-tts">Edge TTS</option>
+                </select>
+              </div>
+
+              <div class="form-row">
+                <label class="form-label" for="prompt-input">Prompt (OpenAI & ElevenLabs)</label>
+                <div class="prompt-controls">
+                  <select class="form-control" id="template-select"></select>
+                  <div class="btn-group" role="group" aria-label="Template prompt">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" id="apply-template-btn">Applica</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" id="save-template-btn">Salva</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" id="delete-template-btn">Elimina</button>
+                  </div>
+                </div>
+                <textarea class="form-control" id="prompt-input" rows="3" placeholder="Istruzioni opzionali per la voce (tono, ritmo, stile)…"></textarea>
+                <p class="form-hint">Il prompt viene aggiunto all'inizio del testo per OpenAI ed ElevenLabs e puoi salvarlo come template personale.</p>
+              </div>
+
+              <div class="form-row form-row--columns">
+                <div class="form-field">
+                  <label class="form-label" for="model-select">Modello</label>
+                  <select class="form-control d-none" id="model-select" disabled></select>
+                  <input type="text" class="form-control" id="model-input" placeholder="Esempio: gpt-4o-mini-tts" />
+                  <p class="form-hint" id="model-help">Lascia vuoto per usare il modello predefinito.</p>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="language-input">Lingua (opzionale)</label>
+                  <input type="text" class="form-control" id="language-input" placeholder="Annota la lingua del testo" />
+                  <p class="form-hint">Campo informativo, non inviato al backend.</p>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <label class="form-label" for="voice-select">Voce</label>
+                <div class="stacked-input">
+                  <select class="form-control d-none" id="voice-select" disabled></select>
+                  <input type="text" class="form-control" id="voice-input" placeholder="Inserisci la voce preferita" />
+                </div>
+                <p class="form-hint" id="voice-help">Seleziona il provider per mostrare le voci disponibili.</p>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="submit-btn">
+                  <span class="btn-inner--icon mr-2"><i class="ni ni-send"></i></span>
+                  Genera audio
+                </button>
+              </div>
+            </form>
+
+            <div id="result" class="result-panel d-none">
+              <h3>Risultato</h3>
+              <p class="result-panel__summary" id="summary"></p>
+              <div id="generation-status" class="alert alert-info d-none" role="alert"></div>
+              <div id="segmentation-notice" class="alert alert-warning d-none" role="alert"></div>
+
+              <div class="result-controls">
+                <div class="result-controls__left">
+                  <button type="button" class="btn btn-outline-danger btn-sm" id="stop-btn">
+                    Interrompi generazione
+                  </button>
+                  <div class="btn-group" role="group" aria-label="Controlli segmenti">
+                    <button type="button" class="btn btn-outline-primary btn-sm" id="prev-btn">◀︎ Indietro</button>
+                    <button type="button" class="btn btn-outline-primary btn-sm" id="next-btn">Avanti ▶︎</button>
+                  </div>
+                </div>
+                <div class="result-controls__right">
+                  <label for="speed-select" class="result-controls__label">Velocità</label>
+                  <select id="speed-select" class="form-control form-control-sm">
+                    <option value="0.75">0.75×</option>
+                    <option value="1" selected>1×</option>
+                    <option value="1.25">1.25×</option>
+                    <option value="1.5">1.5×</option>
+                    <option value="2">2×</option>
+                  </select>
+                  <button type="button" class="btn btn-outline-secondary btn-sm" id="download-all-btn">
+                    Scarica tutti
+                  </button>
+                </div>
+              </div>
+
+              <div class="result-panel__player">
+                <audio id="audio-player" controls></audio>
+              </div>
+              <ul id="segments-list" class="segments-list"></ul>
+              <div id="segment-text" class="segment-text d-none"></div>
+              <label class="form-label" for="preview-text">Anteprima testo</label>
+              <textarea class="form-control result-panel__text" id="preview-text" rows="6" readonly></textarea>
+            </div>
+
+            <div id="error-banner" class="alert alert-danger d-none" role="alert"></div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js" type="module"></script>
+  </body>
+</html>

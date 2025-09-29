@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lavori generati · Lettore TTS</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/argon-design-system/1.2.2/css/argon-design-system.min.css"
+      integrity="sha512-YZpDPW0q4h6BcX5usVjq5A1p7N8JWc5aBC9clFBFMBhOkFAKUnbzMYEq7AXu40AiZG2bgXgw2z1Upsd7Aadv8g=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="bg-secondary">
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="sidebar__brand">
+          <span class="sidebar__logo">🎧</span>
+          <span class="sidebar__title">Lettore</span>
+        </div>
+        <nav class="sidebar__nav">
+          <span class="sidebar__section">Navigazione</span>
+          <a class="sidebar__link" href="/">
+            <span class="sidebar__icon"><i class="ni ni-volume-98"></i></span>
+            <span>Text to Speech</span>
+          </a>
+          <a class="sidebar__link active" href="/history.html">
+            <span class="sidebar__icon"><i class="ni ni-collection"></i></span>
+            <span>Lavori generati</span>
+          </a>
+        </nav>
+      </aside>
+
+      <main class="main-panel">
+        <header class="panel-header">
+          <h1>Cronologia generazioni</h1>
+          <p class="panel-subtitle">
+            Consulta gli audio prodotti in precedenza, scarica i segmenti o elimina i lavori che non ti servono più.
+          </p>
+        </header>
+
+        <section class="panel-content">
+          <article class="content-block">
+            <div id="history-status" class="alert alert-info" role="alert">
+              Caricamento in corso…
+            </div>
+            <div id="jobs-container" class="jobs-container"></div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <script src="history.js" type="module"></script>
+  </body>
+</html>
